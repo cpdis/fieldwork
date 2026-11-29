@@ -733,6 +733,7 @@
 .fw .b0-arrive li::before { content: counter(a, decimal-leading-zero); font: 500 .95cqw/1.7 var(--f-mono); color: var(--muted); }
 .fw .b0-arrive li b { font-weight: 600; }
 .fw .b0-new { justify-self: start; margin-top: .6cqw; padding: .4cqw .7cqw; font-size: .88cqw; opacity: .55; }
+.fw .cover-list div { align-content: start; } /* keep the three columns top-aligned when one runs a line shorter */
 /* b2 · plan prices and the sole-operator line */
 .fw .b2-plans .row span small { display: block; margin-top: .35cqw; font: 500 .92cqw/1 var(--f-mono); letter-spacing: .02em; opacity: .75; }
 .fw .b2-setting b { font-weight: 600; }

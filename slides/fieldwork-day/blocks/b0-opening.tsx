@@ -42,8 +42,8 @@ const Cover: Page = () => {
           <ol>
             <li>Open the ChatGPT or Claude desktop app. The one you pay for.</li>
             <li>Check you are signed in, on a paid plan.</li>
-            <li>{COURSE.wifi.name ? <>Join the Wi-Fi: <b>{COURSE.wifi.name}</b> · <b>{COURSE.wifi.password}</b></> : 'Join the Wi-Fi. The details are on your table.'}</li>
-            <li>Charger in. {COURSE.companion ? <>Open <b>{COURSE.companion}</b> in a browser tab.</> : 'Anything not working? Say so now, not at the first lab.'}</li>
+            <li><span>{COURSE.wifi.name ? <>Join the Wi-Fi: <b>{COURSE.wifi.name}</b> · <b>{COURSE.wifi.password}</b></> : 'Join the Wi-Fi. The details are on your table.'}</span></li>
+            <li><span>Charger in. {COURSE.companion ? <>Open <b>{COURSE.companion}</b> in a browser tab.</> : 'Anything not working? Say so now, not at the first lab.'}</span></li>
           </ol>
           <button
             type="button"
