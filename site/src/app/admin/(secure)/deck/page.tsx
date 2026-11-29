@@ -30,11 +30,11 @@ export default async function DeckAdmin({ searchParams }: { searchParams: Promis
           </div>
           {manifest && (
             <div className="row">
-              <a href={`${deckUrl}?p=1`} className="btn ink" target="_blank" rel="noopener">
-                Open the deck
+              <a href={`${deckUrl}?p=1&present=1`} className="btn ink" target="_blank" rel="noopener">
+                Present
               </a>
-              <a href={`${deckUrl}/presenter`} className="btn quiet" target="_blank" rel="noopener">
-                Presenter view
+              <a href={`${deckUrl}?p=1`} className="btn quiet" target="_blank" rel="noopener">
+                Open the deck
               </a>
             </div>
           )}
@@ -64,8 +64,8 @@ export default async function DeckAdmin({ searchParams }: { searchParams: Promis
               ) : (
                 'this build'
               )}
-              {manifest.message ? ` · ${manifest.message}` : ''}. Every deploy rebuilds it, so a merged deck change shows up here a minute or two later. In the deck,
-              press P to present: the presenter view opens with notes and a timer, and drives this window.
+              {manifest.message ? ` · ${manifest.message}` : ''}. Every deploy rebuilds it, so a merged deck change shows up here a minute or two later. Present opens
+              the slides, then one click starts the presenter view with notes and a timer, which drives the slides window. In the deck, P does the same.
             </p>
           </div>
         ) : (

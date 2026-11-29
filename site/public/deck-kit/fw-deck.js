@@ -273,6 +273,101 @@
     updateNoteButton();
   }
 
+
+  /* ---------------------------------------------------------------- presenting */
+
+  // open-slide's presenter view only mirrors a slides window that is in present mode; on its own
+  // its buttons have nothing to drive. So the admin deck gets two helpers:
+  //  - ?present=1 on the slides window shows a "Start presenting" card. Its click presses P for
+  //    open-slide (a real click, so the presenter popup isn't blocked).
+  //  - a presenter window that hears no slides window within 1.5 s offers to open one, which
+  //    arrives with ?present=window and goes straight into present mode.
+  function pressKey(key) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
+  }
+
+  function whenDeckReady(fn) {
+    var tries = 0;
+    (function poll() {
+      if (document.querySelector('.fw')) return setTimeout(fn, 250);
+      if (++tries < 120) setTimeout(poll, 125);
+    })();
+  }
+
+  function card(html, css) {
+    var host = document.createElement('div');
+    host.setAttribute('data-fw-present', '');
+    var root = host.attachShadow({ mode: 'open' });
+    root.innerHTML =
+      '<style>' +
+      ':host{all:initial}' +
+      '.c{position:fixed;z-index:2147483646;font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;color:#141518;background:#f6f6f2;border:1px solid #141518;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:18px 20px;display:grid;gap:10px;max-width:340px}' +
+      '.c b{font-weight:600;font-size:17px}' +
+      '.c span{color:#5c5f63;font-size:13px}' +
+      'button{all:unset;cursor:pointer;justify-self:start;background:#141518;color:#f6f6f2;padding:9px 14px;font-weight:600}' +
+      'button.y{background:#ffc400;color:#141518}' +
+      'button:focus-visible{outline:2px solid #ffc400;outline-offset:2px}' +
+      css +
+      '</style><div class="c">' + html + '</div>';
+    ['keydown', 'keyup', 'click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel'].forEach(function (t) {
+      host.addEventListener(t, function (e) { e.stopPropagation(); });
+    });
+    document.body.appendChild(host);
+    return { host: host, root: root };
+  }
+
+  function setupPresenting() {
+    if (cfg.mode !== 'admin') return;
+    var base = path.slice(0, path.lastIndexOf('/s/' + slide) + 1);
+    var want = new URLSearchParams(location.search).get('present');
+
+    if (isPresenterWindow) {
+      var linked = false;
+      var offer = null;
+      try {
+        var pc = new BroadcastChannel('open-slide:presenter:' + slide);
+        pc.addEventListener('message', function (e) {
+          if (e.data && e.data.type === 'state') {
+            linked = true;
+            if (offer) { offer.host.remove(); offer = null; }
+          }
+        });
+      } catch (e) {}
+      setTimeout(function () {
+        if (linked) return;
+        offer = card(
+          '<b>No slides window yet</b><span>The buttons here drive the slides in another window. Open it, then drag it to the projector.</span><button type="button" class="y">Open the slides</button>',
+          '.c{left:50%;top:72px;transform:translateX(-50%)}'
+        );
+        var btn = offer.root.querySelector('button');
+        btn.addEventListener('click', function () {
+          window.open(base + 's/' + slide + '?p=1&present=window', 'fw-slides-' + slide);
+          btn.textContent = 'Waiting for the slides…';
+        });
+      }, 1500);
+      return;
+    }
+
+    if (want === 'window') {
+      whenDeckReady(function () { pressKey('Enter'); });
+    } else if (want === '1') {
+      whenDeckReady(function () {
+        var start = card(
+          '<b>Ready to present</b><span>Opens the presenter view, with notes and a timer, in a second window. Put this window on the projector.</span><button type="button" class="y">Start presenting</button>',
+          '.c{left:50%;top:50%;transform:translate(-50%,-50%)}'
+        );
+        var btn = start.root.querySelector('button');
+        btn.focus();
+        btn.addEventListener('click', function () {
+          start.host.remove();
+          pressKey('p');
+        });
+      });
+    }
+  }
+
   if (document.body) buildNotes();
   else document.addEventListener('DOMContentLoaded', buildNotes);
+  if (document.body) setupPresenting();
+  else document.addEventListener('DOMContentLoaded', setupPresenting);
 })();
